@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poos</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width column, sticky header with four tabs, every row is a big tick target. */
+:root{
+  --bg:#fbf1f2; --surface:#ffffff; --ink:#2a1418; --muted:#7a5f64; --line:#ecd6d9;
+  --wine:#7a1f33; --wine-ink:#ffffff; --tint:#f6e1e4;
+  --ok:#1f7a4d; --warn-bg:#fff3cf; --warn-ink:#5c4300;
+  --cian:#1d4f91; --sinead:#a02a6b; --both:#5b4a8a;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#1a0f12; --surface:#261619; --ink:#f7e9eb; --muted:#b99aa0; --line:#402a2f;
+    --wine:#e58a9d; --wine-ink:#2a0d14; --tint:#33191f;
+    --ok:#6fd3a0; --warn-bg:#3d3212; --warn-ink:#ffe7a1;
+    --cian:#8fbcf5; --sinead:#f29ac9; --both:#c1b3ee;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1a0f12; --surface:#261619; --ink:#f7e9eb; --muted:#b99aa0; --line:#402a2f;
+  --wine:#e58a9d; --wine-ink:#2a0d14; --tint:#33191f;
+  --ok:#6fd3a0; --warn-bg:#3d3212; --warn-ink:#ffe7a1;
+  --cian:#8fbcf5; --sinead:#f29ac9; --both:#c1b3ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{max-width:680px;margin:0 auto;padding:12px 16px 0;display:flex;align-items:center;gap:10px}
+.logo{font-size:30px;line-height:1}
+h1{font-family:var(--display);font-weight:800;font-size:26px;margin:0;letter-spacing:-.02em;color:var(--wine)}
+.sub{font-size:13px;color:var(--muted);margin:0}
+.grow{flex:1;min-width:0}
+.status{font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--tint);color:var(--muted);white-space:nowrap}
+.status.live{color:var(--ok)}
+.status.warn{background:var(--warn-bg);color:var(--warn-ink)}
+nav{max-width:680px;margin:0 auto;padding:10px 16px 0;display:flex;gap:4px}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:9px 4px;border-bottom:3px solid transparent}
+nav a[aria-current="page"]{color:var(--wine);border-bottom-color:var(--wine)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+section{display:none;padding-top:16px}
+section.on{display:block}
+h2{font-family:var(--display);font-weight:800;font-size:20px;margin:22px 0 2px;text-wrap:balance}
+h2:first-child{margin-top:0}
+.hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.summary{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.big{font-family:var(--display);font-weight:800;font-size:28px;color:var(--wine);font-variant-numeric:tabular-nums;line-height:1}
+.bar{height:8px;border-radius:99px;background:var(--tint);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--wine);border-radius:99px;transition:width .25s}
+.filters{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:var(--wine-ink)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.item.done{opacity:.62}
+.item.done .t{text-decoration:line-through}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:1px 0 0;border:2px solid var(--wine);border-radius:8px;background:var(--surface);cursor:pointer;display:grid;place-content:center}
+.row input[type=checkbox]:checked{background:var(--wine)}
+.row input[type=checkbox]:checked::after{content:"";width:7px;height:13px;border:solid var(--wine-ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row input[type=checkbox]:disabled{opacity:.5;cursor:default}
+.body{flex:1;min-width:0}
+.t{font-weight:600;overflow-wrap:anywhere}
+.d{font-size:14px;color:var(--muted);margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.chip.Cian{color:var(--cian)}.chip.Sinead{color:var(--sinead)}.chip.Both,.chip.Either{color:var(--both)}
+.chip.when{color:var(--muted);font-weight:600}
+.notebtn{font:inherit;font-size:13px;font-weight:600;color:var(--wine);background:none;border:0;padding:6px 0 0;cursor:pointer}
+textarea,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{margin-top:8px;min-height:64px;resize:vertical;display:block}
+.notewrap[hidden]{display:none}
+.saved{font-size:12px;color:var(--muted);min-height:16px;margin-top:2px}
+.decide{background:var(--warn-bg);color:var(--warn-ink);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:8px}
+.tl{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tl div.r{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
+.tl div.r:first-child{border-top:0}
+.tm{font-weight:700;color:var(--wine);font-variant-numeric:tabular-nums;font-size:14px}
+.opts{display:grid;gap:8px}
+@media (min-width:560px){.opts{grid-template-columns:1fr 1fr}}
+.add{display:flex;gap:8px;margin-top:8px}
+.add button,.btn{font:inherit;font-weight:700;font-size:14px;background:var(--wine);color:var(--wine-ink);border:0;border-radius:10px;padding:0 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+.del{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;padding:4px 2px;flex:none}
+.kv{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kv div{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 12px;border-top:1px solid var(--line);font-size:15px}
+.kv div:first-child{border-top:0}
+.kv b{color:var(--wine);font-size:14px}
+.count{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo" aria-hidden="true">&#128169;</div>
+    <div class="grow">
+      <h1>Poos</h1>
+      <p class="sub" id="countdown">Adare wedding plan</p>
+    </div>
+    <span class="status" id="status">Connecting</span>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#todo">To do</a>
+    <a href="#plan">Plan</a>
+    <a href="#packing">Packing</a>
+    <a href="#info">Info</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <section id="s-todo">
+    <div class="summary">
+      <div class="big" id="todoCount">0/0</div>
+      <div class="grow"><div style="font-weight:600">jobs done</div><div class="bar"><i id="todoBar"></i></div></div>
+    </div>
+    <div class="filters" role="group" aria-label="Show jobs for">
+      <button type="button" data-who="All" aria-pressed="true">Everyone</button>
+      <button type="button" data-who="Cian" aria-pressed="false">Cian</button>
+      <button type="button" data-who="Sinead" aria-pressed="false">Sinead</button>
+    </div>
+    <div id="todoLists"></div>
+  </section>
+
+  <section id="s-plan"><div id="planBody"></div></section>
+
+  <section id="s-packing">
+    <div class="summary">
+      <div class="big" id="packCount">0/0</div>
+      <div class="grow"><div style="font-weight:600">items packed</div><div class="bar"><i id="packBar"></i></div></div>
+    </div>
+    <p class="hint">Add anything you think of. Either of you can tick or add to any list.</p>
+    <div id="packLists"></div>
+  </section>
+
+  <section id="s-info"><div id="infoBody"></div></section>
+</div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------ content */
+var TODO = [
+ {g:"This week: book and confirm", hint:"In priority order. The first four depend on other people's availability.", items:[
+  {id:"hair", t:"Book hair in Adare for Friday morning", d:"Ask to be finished by 11:30am. Salon numbers are on the Info tab. If Adare is full, try Limerick city or a mobile stylist who comes to Kildimo.", who:"Sinead", when:"Today or Thu 3", note:1},
+  {id:"nails", t:"Book nails", d:"Suggested: Tue 8 or Wed 9.", who:"Sinead", when:"By Fri 4", note:1},
+  {id:"tan", t:"Book tan", d:"Suggested: Wed 9 evening, so it has settled before Friday.", who:"Sinead", when:"By Fri 4", note:1},
+  {id:"ciara-plan", t:"Agree the collection plan with Ciara", d:"Rugby training is Wednesday night. Collect her from Clontarf after training on Wed 9, or she comes down Thursday morning. Options are on the Plan tab.", who:"Sinead", when:"By Fri 4", note:1},
+  {id:"insure", t:"Insure Ciara on Sinead's Toyota", d:"Ring the insurer for a temporary additional driver. Have ready: Ciara's full name, date of birth, licence number, years held. Cover Wed 9 to Mon 14 Dec.", who:"Sinead", when:"By Mon 7", note:1},
+  {id:"dress", t:"Collect Sinead's dress", d:"Try it on at collection, so there is time for any alteration.", who:"Sinead", when:"Fri 4", note:1},
+  {id:"uncle", t:"Confirm with Sinead's uncle", d:"Arriving Thursday 10 Dec about 4:30pm, three nights, leaving Sunday. Ask about keys and late returns on Friday and Saturday.", who:"Sinead", when:"By Fri 4", note:1},
+  {id:"bond", t:"Confirm the suit with Bond Brothers", d:"Collection Thu 10 Dec at 1:00pm, back Mon 14 Dec. Check what the hire includes: shirt, bow tie, shoes, cufflinks.", who:"Cian", when:"By Fri 4", note:1},
+  {id:"card", t:"Buy the wedding card", d:"", who:"Either", when:"By Sun 6"},
+  {id:"cash", t:"Withdraw €400", d:"Daily ATM limits can be lower than this. Split over two days if needed.", who:"Cian", when:"By Tue 8"},
+  {id:"day2-cian", t:"Pick day two outfit: Cian", d:"Smart casual. Leave time to wash, iron or dry clean.", who:"Cian", when:"By Sun 6"},
+  {id:"day2-sinead", t:"Pick day two outfit: Sinead", d:"Smart casual. Plan for a cold December evening.", who:"Sinead", when:"By Sun 6"},
+  {id:"host-gift", t:"Thank-you gift for the hosts", d:"Optional.", who:"Either", when:"By Tue 8"}
+ ]},
+ {g:"Next week: before you leave", hint:"", items:[
+  {id:"laundry", t:"Dry cleaning or washing for day two outfits", d:"", who:"Both", when:"Mon 7"},
+  {id:"car-clean", t:"Clean the car inside and out", d:"", who:"Cian", when:"Tue 8"},
+  {id:"car-check", t:"Check tyre pressures, oil and screenwash", d:"", who:"Cian", when:"Tue 8"},
+  {id:"fuel", t:"Fill the diesel tank", d:"", who:"Cian", when:"Wed 9"},
+  {id:"pack", t:"Pack bags and garment bags", d:"Use the Packing tab.", who:"Both", when:"Wed 9"},
+  {id:"write-card", t:"Write the card and seal the €400 inside", d:"", who:"Both", when:"Wed 9"},
+  {id:"lambo-notes", t:"Write Lambo's care notes for Ciara", d:"Feeding, walks, vet number, house keys, alarm, heating, bins, wifi, Toyota key.", who:"Sinead", when:"Wed 9"},
+  {id:"ciara-collect", t:"Collect Ciara", d:"After rugby training on Wed 9 if that is the agreed plan.", who:"Either", when:"Wed 9"},
+  {id:"batteries", t:"Bolt bike batteries, all done", d:"Must be finished by 11:30am.", who:"Cian", when:"Thu 10 am"},
+  {id:"handover", t:"House and Lambo handover with Ciara", d:"", who:"Both", when:"Thu 10 am"},
+  {id:"load", t:"Load the car, leave by 12:15pm", d:"", who:"Both", when:"Thu 10"}
+ ]},
+ {g:"After the wedding", hint:"", items:[
+  {id:"suit-back", t:"Return the hired suit to Bond Brothers", d:"Check every piece is in the bag.", who:"Cian", when:"Mon 14"},
+  {id:"insure-end", t:"Check the temporary insurance on the Toyota has ended", d:"", who:"Sinead", when:"Mon 14"},
+  {id:"thanks", t:"Thank-you messages to Sinead's uncle and to Ciara", d:"", who:"Both", when:"Mon 14"}
+ ]}
+];
+
+var PLAN = [
+ {h:"Thursday 10 December: travel down", hint:"The 1:00pm suit collection fixes the day. Drive times are estimates; check live traffic on the morning.", rows:[
+  ["Morning","Bolt bike batteries (Cian)","Finished by 11:30am."],
+  ["11:30am","Load the car","Garment bags laid flat on top."],
+  ["12:15pm","Leave home","About 40 minutes to Goatstown."],
+  ["1:00pm","Collect suit, Bond Brothers","8 Willowfield Park, Goatstown. Try it on in the shop. Allow 20 minutes."],
+  ["1:20pm","Depart Goatstown","M50 to the Red Cow, then N7 and M7. About 1 hr 40 min. One toll near Portlaoise."],
+  ["3:00pm","Barack Obama Plaza","M7 junction 23, Moneygall. 30 minute stop."],
+  ["3:30pm","Back on the M7","To Limerick, off at the Dock Road exit, then N69 to Kildimo. About 1 hour."],
+  ["4:30pm","Arrive Kildimo","Hang the suit and dress straight away."],
+  ["Evening","Settle in, early night","Lay everything out for the morning."]
+ ]},
+ {h:"Friday 11 December: wedding day", hint:"Black tie. Ceremony starts at 1:00pm sharp.", rows:[
+  ["8:30am","Up, breakfast","Eat properly. Dinner is not until 5:30pm."],
+  ["9:30am","Sinead: hair in Adare","Time to be confirmed once booked. Finish by 11:30am."],
+  ["11:30am","Back to the house, get dressed","Cian ready by 11:45am."],
+  ["12:10pm","Leave Kildimo","About 15 minutes to Adare."],
+  ["12:30pm","Arrive Holy Trinity Abbey","V94 YV9K. Parking in the village is limited."],
+  ["1:00pm","Ceremony","Phones on silent."],
+  ["2:30pm","Drinks and canapés, Adare Manor","V94 W8WR."],
+  ["5:30pm","Call for dinner","One vegetarian meal is on the RSVP."],
+  ["Late","Dancing, then back to Kildimo",""]
+ ], decide:"To decide: how you get to Adare and back to Kildimo on Friday."},
+ {h:"Saturday 12 December: day two", hint:"Smart casual.", rows:[
+  ["Morning","Slow start","Breakfast at the house."],
+  ["1:30pm","Leave Kildimo",""],
+  ["2:00pm","The Carriage House, Adare Manor","Lunch served at 3:00pm."],
+  ["Evening","Aunty Lena's Bar, Adare","Transport provided. Check where it runs from and to."],
+  ["Late","Back to Kildimo",""]
+ ]},
+ {h:"Sunday 13 December: home", hint:"", rows:[
+  ["10:00am","Pack, strip the beds, tidy","Check wardrobes, bathroom and sockets for chargers. Suit back in its bag."],
+  ["11:30am","Leave Kildimo","Goodbyes and thanks."],
+  ["12:30pm","Stop for lunch","Barack Obama Plaza again, or wherever suits."],
+  ["3:15pm","Home","About 3 hours of driving in total."],
+  ["Evening","Ciara home","Plan to be confirmed."]
+ ], decide:"To decide: how Ciara gets home. Drive her to Clontarf on Sunday evening, or she stays and travels Monday."}
+];
+
+var PACK = [
+ {k:"cian", h:"Cian", items:["Hired black tie suit (collected on the way)","Dress shirt, bow tie, cufflinks (if not in the hire)","Black dress shoes, polished (if not in the hire)","Black socks x 2, belt or braces","Day two outfit and shoes","Warm overcoat, scarf","Travel clothes for Thursday and Sunday","Underwear and socks x 4, nightwear","Wash bag","Phone, charger, power bank","Wallet, driving licence"]},
+ {k:"sinead", h:"Sinead", items:["Wedding dress, in its garment bag","Shoes for the day, plus flats for dancing","Clutch bag, jewellery, wrap or coat","Tights and a spare pair","Day two outfit, shoes, warm layer","Travel clothes for Thursday and Sunday","Underwear x 4, nightwear, slippers","Make-up, brushes, remover, skincare","Hair bits: grips, hairspray, brush, straightener","Tan top-up, nail file, spare polish","Phone, charger"]},
+ {k:"shared", h:"Shared", items:["Wedding card with €400 sealed inside","Thank-you gift for the hosts","Cash for tips, card for the M7 toll","Umbrella x 2","Painkillers, plasters, blister pads","Sewing kit, safety pins, lint roller, stain wipes","Snacks and water for the drive"]},
+ {k:"car", h:"Car", items:["Phone mount and car charger","De-icer and scraper","Sunglasses for low winter sun","Suit hire booking reference","Spare house keys"]}
+];
+
+var GLANCE = [
+ ["Wedding","Fri 11 Dec. Ceremony 1:00pm sharp, Holy Trinity Abbey, Adare, V94 YV9K. Black tie."],
+ ["Reception","Adare Manor, V94 W8WR. Drinks 2:30pm, dinner call 5:30pm."],
+ ["Day two","Sat 12 Dec. The Carriage House at Adare Manor from 2:00pm, lunch 3:00pm. Evening at Aunty Lena's Bar. Smart casual."],
+ ["Staying","Sinead's uncle's house, Kildimo. Thu, Fri and Sat night."],
+ ["Suit","Bond Brothers, 8 Willowfield Park, Goatstown. Collect Thu 10 at 1:00pm, back Mon 14."],
+ ["Gift","Card with €400."],
+ ["At home","Ciara minds Lambo, with Sinead's Toyota."]
+];
+var SALONS = [
+ ["Guys N Dolls (Bridal Bliss), Adare","089 445 7964"],
+ ["Catherine Hickey Make-Up & Hair, Station Road, Adare","061 224 857"],
+ ["Revas Spa & Hair Gallery, Woodlands House Hotel, Adare","061 605 120"]
+];
+var QUESTIONS = [
+ ["q-rugby","What time and where does Ciara's rugby training finish on Wednesday?"],
+ ["q-ciara-home","How does Ciara get home on Sunday or Monday?"],
+ ["q-batteries","How long do the Bolt bike batteries take, and what time can Cian start?"],
+ ["q-suit","What does the suit hire include? Anything else to buy?"],
+ ["q-friday-travel","How are you getting to Adare and back on Friday?"],
+ ["q-day2-transport","Where does the day two transport run from and to, and when?"],
+ ["q-dinner","Is Sinead's uncle expecting you for dinner on Thursday?"],
+ ["q-work","Are Thursday 10 and Friday 11 booked off for both of you?"]
+];
+
+/* ------------------------------------------------------------ state */
+var ticks = {}, notes = {}, custom = [];   // custom: {id, list, text, done}
+var DB_URL = "__DB_URL__";   // Firebase Realtime Database URL, no trailing slash
+var BASE = DB_URL + "/poos";
+var db = null, canWrite = true, local = false;
+var todoIds = [], packIds = [];
+var filterWho = "All";
+var LS = "poos-state-v1";
+
+function $(s, r){ return (r||document).querySelector(s); }
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60); }
+
+function setStatus(text, kind){ var s = $("#status"); s.textContent = text; s.className = "status" + (kind ? " " + kind : ""); }
+
+/* ------------------------------------------------------------ building rows */
+function tickRow(id, title, detail, opts){
+  opts = opts || {};
+  var item = el("div","item"); item.dataset.item = id; if(opts.who) item.dataset.who = opts.who;
+  var row = el("div","row");
+  var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.dataset.tick = id;
+  cb.addEventListener("change", function(){ opts.onTick ? opts.onTick(cb.checked) : setTick(id, cb.checked); });
+  var body = el("div","body");
+  var lab = el("label","t", title); lab.htmlFor = cb.id; lab.style.display = "block"; lab.style.cursor = "pointer";
+  body.appendChild(lab);
+  if(detail) body.appendChild(el("div","d", detail));
+  if(opts.who || opts.when){
+    var chips = el("div","chips");
+    if(opts.who) chips.appendChild(el("span","chip " + opts.who, opts.who));
+    if(opts.when) chips.appendChild(el("span","chip when", opts.when));
+    body.appendChild(chips);
+  }
+  if(opts.note !== false){
+    var btn = el("button","notebtn", opts.noteLabel || "Add details"); btn.type = "button";
+    var wrap = el("div","notewrap"); wrap.hidden = true;
+    var ta = el("textarea"); ta.id = "note-" + id; ta.dataset.note = id;
+    ta.placeholder = opts.placeholder || "Time, place, name, reference";
+    ta.setAttribute("aria-label", "Details for: " + title);
+    var saved = el("div","saved");
+    wrap.appendChild(ta); wrap.appendChild(saved);
+    btn.addEventListener("click", function(){ wrap.hidden = false; btn.hidden = true; ta.focus(); });
+    var timer = null;
+    ta.addEventListener("input", function(){ ta.dataset.dirty = "1"; saved.textContent = ""; clearTimeout(timer); timer = setTimeout(flush, 900); });
+    ta.addEventListener("blur", function(){ clearTimeout(timer); flush(); });
+    function flush(){ if(ta.dataset.dirty !== "1") return; delete ta.dataset.dirty; setNote(id, ta.value.trim(), saved); }
+    body.appendChild(btn); body.appendChild(wrap);
+  }
+  row.appendChild(cb); row.appendChild(body);
+  if(opts.onDelete){
+    var del = el("button","del","Remove"); del.type = "button"; del.setAttribute("aria-label","Remove " + title);
+    del.addEventListener("click", opts.onDelete); row.appendChild(del);
+  }
+  item.appendChild(row);
+  return item;
+}
+
+function buildTodo(){
+  var host = $("#todoLists");
+  TODO.forEach(function(g){
+    host.appendChild(el("h2", null, g.g));
+    if(g.hint) host.appendChild(el("p","hint", g.hint));
+    var list = el("div","list");
+    g.items.forEach(function(it){
+      var id = "t-" + it.id; todoIds.push(id);
+      list.appendChild(tickRow(id, it.t, it.d, {who:it.who, when:it.when, noteLabel: it.note ? "Add booking details" : "Add a note"}));
+    });
+    host.appendChild(list);
+  });
+}
+
+function buildPlan(){
+  var host = $("#planBody");
+  host.appendChild(el("h2", null, "Ciara and Lambo"));
+  host.appendChild(el("p","hint","Ciara needs to be at the house before you leave at 12:15pm on Thursday."));
+  var opts = el("div","opts");
+  [["Option A: Wednesday night","Collect her from Clontarf after training and she stays over. Thursday morning stays clear for the batteries and Lambo gets a proper handover. Costs a late round trip, roughly an hour each way."],
+   ["Option B: Thursday morning","She takes the DART from Clontarf Road towards Greystones and one of you collects her. No late drive, but any delay eats into the 12:15pm departure. She needs to be at the house by 11:00am."]]
+  .forEach(function(o){ var c = el("div","item"); c.appendChild(el("div","t",o[0])); c.appendChild(el("div","d",o[1])); opts.appendChild(c); });
+  host.appendChild(opts);
+  PLAN.forEach(function(p){
+    host.appendChild(el("h2", null, p.h));
+    if(p.hint) host.appendChild(el("p","hint", p.hint));
+    var tl = el("div","tl");
+    p.rows.forEach(function(r){
+      var d = el("div","r"); d.appendChild(el("div","tm", r[0]));
+      var b = el("div"); b.appendChild(el("div","t", r[1])); if(r[2]) b.appendChild(el("div","d", r[2]));
+      d.appendChild(b); tl.appendChild(d);
+    });
+    host.appendChild(tl);
+    if(p.decide) host.appendChild(el("div","decide", p.decide));
+  });
+  host.appendChild(el("h2", null, "Monday 14 December"));
+  host.appendChild(el("p","hint","Suit back to Bond Brothers. The Monday jobs are on the To do tab."));
+}
+
+function buildPacking(){
+  var host = $("#packLists");
+  PACK.forEach(function(p){
+    var head = el("div","head"); var h = el("h2", null, p.h); head.appendChild(h);
+    var c = el("span","count"); c.id = "pc-" + p.k; head.appendChild(c); host.appendChild(head);
+    var list = el("div","list"); list.id = "pl-" + p.k;
+    p.items.forEach(function(text){
+      var id = "p-" + p.k + "-" + slug(text); packIds.push(id);
+      var row = tickRow(id, text, "", {note:false}); row.dataset.pack = p.k; list.appendChild(row);
+    });
+    host.appendChild(list);
+    var cl = el("div","list"); cl.id = "cl-" + p.k; cl.style.marginTop = "8px"; host.appendChild(cl);
+    var form = el("form","add");
+    var inp = el("input"); inp.type = "text"; inp.id = "add-" + p.k; inp.placeholder = "Add to " + p.h + "'s list"; inp.maxLength = 120;
+    if(p.k === "shared" || p.k === "car") inp.placeholder = "Add to the " + p.h.toLowerCase() + " list";
+    inp.setAttribute("aria-label", inp.placeholder);
+    var b = el("button", null, "Add"); b.type = "submit";
+    form.appendChild(inp); form.appendChild(b);
+    form.addEventListener("submit", function(e){ e.preventDefault(); var v = inp.value.trim(); if(!v) return; inp.value = ""; addCustom(p.k, v); });
+    host.appendChild(form);
+  });
+}
+
+function buildInfo(){
+  var host = $("#infoBody");
+  host.appendChild(el("h2", null, "At a glance"));
+  var kv = el("div","kv");
+  GLANCE.forEach(function(g){ var d = el("div"); d.appendChild(el("b", null, g[0])); d.appendChild(el("span", null, g[1])); kv.appendChild(d); });
+  host.appendChild(kv);
+  host.appendChild(el("h2", null, "Hair salons in Adare"));
+  host.appendChild(el("p","hint","From public listings on 2 Dec. Check each number when you ring."));
+  var s = el("div","kv");
+  SALONS.forEach(function(x){ var d = el("div"); d.style.gridTemplateColumns = "1fr auto"; d.appendChild(el("span", null, x[0])); var b = el("b", null, x[1]); b.style.whiteSpace = "nowrap"; d.appendChild(b); s.appendChild(d); });
+  host.appendChild(s);
+  host.appendChild(el("h2", null, "Open questions"));
+  host.appendChild(el("p","hint","Tick each one when it is settled and write the answer underneath."));
+  var list = el("div","list");
+  QUESTIONS.forEach(function(q){ list.appendChild(tickRow(q[0], q[1], "", {noteLabel:"Write the answer", placeholder:"Answer"})); });
+  host.appendChild(list);
+}
+
+/* ------------------------------------------------------------ painting */
+function paintTick(id){
+  var done = !!ticks[id];
+  document.querySelectorAll('[data-tick="' + id + '"]').forEach(function(cb){ cb.checked = done; });
+  document.querySelectorAll('[data-item="' + id + '"]').forEach(function(it){ it.classList.toggle("done", done); });
+}
+function paintNote(id){
+  var ta = document.getElementById("note-" + id); if(!ta) return;
+  if(document.activeElement === ta || ta.dataset.dirty === "1") return;
+  var v = notes[id] || ""; ta.value = v;
+  var wrap = ta.parentNode, btn = wrap.previousSibling;
+  if(v){ wrap.hidden = false; if(btn) btn.hidden = true; }
+}
+function paintCounts(){
+  var visible = todoIds.filter(function(id){ var it = $('[data-item="' + id + '"]'); return it && !it.hidden; });
+  var d = visible.filter(function(id){ return ticks[id]; }).length;
+  $("#todoCount").textContent = d + "/" + visible.length;
+  $("#todoBar").style.width = (visible.length ? 100 * d / visible.length : 0) + "%";
+  var total = 0, packed = 0;
+  PACK.forEach(function(p){
+    var ids = packIds.filter(function(id){ return id.indexOf("p-" + p.k + "-") === 0; });
+    var cs = custom.filter(function(c){ return c.list === p.k; });
+    var n = ids.length + cs.length;
+    var k = ids.filter(function(id){ return ticks[id]; }).length + cs.filter(function(c){ return c.done; }).length;
+    total += n; packed += k;
+    $("#pc-" + p.k).textContent = k + " of " + n;
+  });
+  $("#packCount").textContent = packed + "/" + total;
+  $("#packBar").style.width = (total ? 100 * packed / total : 0) + "%";
+}
+function paintCustom(){
+  PACK.forEach(function(p){
+    var host = $("#cl-" + p.k); host.textContent = "";
+    custom.filter(function(c){ return c.list === p.k; }).forEach(function(c){
+      var row = tickRow("c-" + c.id, String(c.text || ""), "", {note:false,
+        onTick:function(v){ toggleCustom(c.id, v); },
+        onDelete:function(){ removeCustom(c.id); }});
+      row.querySelector("input").checked = !!c.done; row.classList.toggle("done", !!c.done);
+      host.appendChild(row);
+    });
+  });
+  applyWritable(); paintCounts();
+}
+function paintAll(){
+  Object.keys(ticks).forEach(paintTick);
+  todoIds.concat(packIds).forEach(paintTick);
+  QUESTIONS.forEach(function(q){ paintTick(q[0]); });
+  document.querySelectorAll("[data-note]").forEach(function(t){ paintNote(t.dataset.note); });
+  paintCustom();
+}
+function applyWritable(){
+  document.querySelectorAll("input,textarea,.add button,.del,.notebtn").forEach(function(e){ e.disabled = !canWrite; });
+}
+
+/* ------------------------------------------------------------ writes */
+var chains = {};
+function queue(path, fn){
+  var p = (chains[path] || Promise.resolve()).then(fn).catch(function(){ setStatus("Not saved, try again", "warn"); });
+  chains[path] = p; return p;
+}
+function rest(method, path, body){
+  return fetch(BASE + "/" + path + ".json", {method: method, body: body === undefined ? undefined : JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); });
+}
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify({ticks:ticks, notes:notes, custom:custom})); }catch(e){} }
+
+function setTick(id, done){
+  ticks[id] = done; paintTick(id); paintCounts();
+  if(db) queue("ticks/" + id, function(){ return rest("PUT", "ticks/" + id, done); });
+  else saveLocal();
+}
+function setNote(id, text, savedEl){
+  notes[id] = text;
+  var ok = function(){ if(savedEl) savedEl.textContent = "Saved"; };
+  if(db) queue("notes/" + id, function(){ return text ? rest("PUT", "notes/" + id, text) : rest("DELETE", "notes/" + id); }).then(ok);
+  else { saveLocal(); ok(); }
+}
+function addCustom(list, text){
+  if(db){ queue("packing/new", function(){ return rest("POST", "packing", {list:list, text:text, done:false, at:Date.now()}); }); }
+  else { custom.push({id:"l" + Date.now(), list:list, text:text, done:false}); saveLocal(); paintCustom(); }
+}
+function toggleCustom(id, done){
+  custom = custom.map(function(x){ return x.id === id ? Object.assign({}, x, {done: done}) : x; });
+  paintCustom();
+  if(db) queue("packing/" + id, function(){ return rest("PATCH", "packing/" + id, {done: done}); });
+  else saveLocal();
+}
+function removeCustom(id){
+  custom = custom.filter(function(x){ return x.id !== id; }); paintCustom();
+  if(db) queue("packing/" + id, function(){ return rest("DELETE", "packing/" + id); });
+  else saveLocal();
+}
+
+/* ------------------------------------------------------------ sync */
+var tree = {};
+function applyEvent(tree, kind, path, data){
+  var parts = path.split("/").filter(Boolean);
+  if(!parts.length){
+    if(kind === "put") return (data && typeof data === "object") ? data : {};
+    Object.keys(data || {}).forEach(function(k){ tree = applyEvent(tree, "put", "/" + k, data[k]); });
+    return tree;
+  }
+  var node = tree;
+  for(var i = 0; i < parts.length - 1; i++){
+    if(!node[parts[i]] || typeof node[parts[i]] !== "object") node[parts[i]] = {};
+    node = node[parts[i]];
+  }
+  var last = parts[parts.length - 1];
+  if(kind === "put"){ if(data === null || data === undefined) delete node[last]; else node[last] = data; }
+  else {
+    if(!node[last] || typeof node[last] !== "object") node[last] = {};
+    Object.keys(data || {}).forEach(function(k){ if(data[k] === null) delete node[last][k]; else node[last][k] = data[k]; });
+  }
+  return tree;
+}
+function fromTree(){
+  var t = tree.ticks || {}, n = tree.notes || {}, p = tree.packing || {};
+  var old = Object.keys(ticks);
+  ticks = {}; Object.keys(t).forEach(function(k){ ticks[k] = t[k] === true; });
+  notes = {}; Object.keys(n).forEach(function(k){ notes[k] = typeof n[k] === "string" ? n[k] : ""; });
+  custom = Object.keys(p).map(function(k){ var v = p[k] || {}; return {id:k, list:String(v.list || "shared"), text:String(v.text || ""), done:v.done === true, at:Number(v.at) || 0}; })
+    .sort(function(a, b){ return a.at - b.at; });
+  old.concat(Object.keys(ticks)).forEach(paintTick);
+  document.querySelectorAll("[data-note]").forEach(function(x){ paintNote(x.dataset.note); });
+  paintCustom();
+}
+function startLocal(msg){
+  local = true;
+  try{ var s = JSON.parse(localStorage.getItem(LS) || "{}"); ticks = s.ticks || {}; notes = s.notes || {}; custom = s.custom || []; }catch(e){}
+  paintAll(); setStatus(msg || "This device only", "warn");
+}
+function connect(){
+  if(DB_URL.indexOf("https://") !== 0 || !window.EventSource){ startLocal(); return; }
+  db = true;
+  var timer = setTimeout(function(){ setStatus("Can't reach shared list yet", "warn"); }, 10000);
+  var es = new EventSource(BASE + ".json");
+  function on(kind){ return function(e){
+    clearTimeout(timer);
+    try{ var m = JSON.parse(e.data); tree = applyEvent(tree, kind, m.path, m.data); fromTree(); setStatus("Live", "live"); }catch(err){}
+  }; }
+  es.addEventListener("put", on("put"));
+  es.addEventListener("patch", on("patch"));
+  es.addEventListener("cancel", function(){ setStatus("Shared list is locked", "warn"); });
+  es.onerror = function(){ setStatus("Reconnecting", "warn"); };
+}
+
+/* ------------------------------------------------------------ tabs, filter, countdown */
+var TABS = ["todo","plan","packing","info"];
+function route(){
+  var h = (location.hash || "").replace("#",""); if(TABS.indexOf(h) < 0) h = "todo";
+  TABS.forEach(function(t){ $("#s-" + t).classList.toggle("on", t === h); });
+  document.querySelectorAll("nav a").forEach(function(a){ if(a.getAttribute("href") === "#" + h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  window.scrollTo(0, 0);
+}
+function applyFilter(){
+  document.querySelectorAll("#todoLists .item").forEach(function(it){
+    var w = it.dataset.who;
+    it.hidden = !(filterWho === "All" || w === filterWho || w === "Both" || w === "Either");
+  });
+  document.querySelectorAll(".filters button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.who === filterWho)); });
+  paintCounts();
+}
+function countdown(){
+  var now = new Date(), wed = new Date(2026, 11, 11);
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var n = Math.round((wed - today) / 86400000);
+  var t = n > 1 ? n + " days to the wedding" : n === 1 ? "Wedding tomorrow" : n === 0 ? "Wedding day" : "Adare wedding plan";
+  $("#countdown").textContent = t;
+}
+
+buildTodo(); buildPlan(); buildPacking(); buildInfo();
+document.querySelectorAll(".filters button").forEach(function(b){ b.addEventListener("click", function(){ filterWho = b.dataset.who; applyFilter(); }); });
+window.addEventListener("hashchange", route);
+route(); countdown(); paintCounts();
+connect();
+</script>
+</body>
+</html>
